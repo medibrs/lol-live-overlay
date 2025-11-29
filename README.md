@@ -1,36 +1,138 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# LoL Live Overlay
+
+A real-time League of Legends live game overlay built with Next.js and TypeScript. This application displays live game statistics, player information, and team data in a clean, modern interface perfect for streaming or personal use.
+
+## Features
+
+- **Real-time Game Data**: Live updates of player stats, gold, kills, deaths, and assists
+- **Team Scoreboard**: Visual comparison of blue vs red team performance
+- **Player Details**: Individual player stats including champion, level, KDA, CS, gold, and items
+- **Gold Distribution**: Visual gold bar showing team gold advantage
+- **Responsive Design**: Clean, dark theme optimized for overlay use
+- **Auto-refresh**: Polls backend server every second for live updates
+- **Error Handling**: Graceful handling of connection issues and game state changes
+
+## Tech Stack
+
+- **Frontend**: Next.js 16, React 19, TypeScript
+- **Styling**: Tailwind CSS, shadcn/ui components
+- **Icons**: Lucide React
+- **Data Source**: Connects to local backend server on port 4000
+
+## Prerequisites
+
+- Node.js (v18 or higher)
+- A local backend server running on `http://127.0.0.1:4000` that provides live game data via the `/live` endpoint
+- League of Legends client running (for backend data source)
+- you can check my lol-local-proxy repo here: https://github.com/medibrs/lol-local-proxy
 
 ## Getting Started
 
-First, run the development server:
+1. **Install dependencies**:
+   ```bash
+   npm install
+   ```
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+2. **Start the development server**:
+   ```bash
+   npm run dev
+   ```
+
+3. **Open your browser**:
+   Navigate to [http://localhost:3000](http://localhost:3000)
+
+4. **Ensure backend is running**:
+   Make sure your League of Legends data backend server is running on port 4000 and providing data at the `/live` endpoint.
+
+## Project Structure
+
+```
+├── app/
+│   └── page.tsx          # Main overlay component
+├── components/
+│   └── ui/               # Reusable UI components
+├── lib/                  # Utility functions
+├── public/               # Static assets
+└── README.md
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Data Format
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+The application expects live game data in the following format:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```typescript
+interface LivePayload {
+  gameTimeSeconds: number;
+  gameTimeMinutes: number;
+  teams: {
+    ORDER: TeamStats;
+    CHAOS: TeamStats;
+  };
+  players: Player[];
+}
 
-## Learn More
+interface Player {
+  summonerName: string;
+  champion: string;
+  team: "ORDER" | "CHAOS";
+  level: number;
+  kills: number;
+  deaths: number;
+  assists: number;
+  kdaRatio: number;
+  cs: number;
+  gold: number;
+  itemGold?: number;
+  items: ItemInfo[];
+  spell1: string;
+  spell2: string;
+  spell1Key?: string;
+  spell2Key?: string;
+}
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Usage
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. **For Streaming**: Use as a browser source in OBS/XSplit
+2. **For Personal Use**: Keep open on a second monitor while playing
+3. **Customization**: The component-based structure makes it easy to modify styling and layout
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Development
 
-## Deploy on Vercel
+- **Available Scripts**:
+  - `npm run dev` - Start development server
+  - `npm run build` - Build for production
+  - `npm run start` - Start production server
+  - `npm run lint` - Run ESLint
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- **Component Architecture**: The overlay is built with reusable React components for maintainability and easy customization
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## API Integration
+
+The frontend polls `http://127.0.0.1:4000/live` every second. The endpoint should return:
+
+- Live game data when a game is active
+- Error message when no game is detected
+- HTTP errors when the backend is unavailable
+
+## Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Test thoroughly
+5. Submit a pull request
+
+## License
+
+This project is private and for personal use only.
+
+## Troubleshooting
+
+- **"Cannot connect to backend server"**: Ensure your backend server is running on port 4000
+- **"Waiting for Game"**: Start a League of Legends game or check if your backend is properly detecting the game state
+- **Missing images**: Check your internet connection for champion/item images from Data Dragon
+
+---
+
+Built with ❤️ for the League of Legends community
